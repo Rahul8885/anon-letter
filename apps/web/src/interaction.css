@@ -1349,6 +1349,101 @@ html {
   line-height: 1.5;
 }
 
+/* step 2: the letter's two voices, each option set in its own face */
+.type-switch {
+  display: grid;
+  gap: 24px;
+  margin-top: 32px;
+}
+.type-switch .mood-switch-note {
+  margin: -12px 0 0;
+}
+.type-room-own {
+  color: var(--muted);
+}
+.type-faces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+.type-group[data-kind="body"] .type-faces {
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+}
+.type-face {
+  display: grid;
+  justify-items: start;
+  align-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  min-height: 72px;
+  padding: 10px 12px 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--paper-white);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--d-micro) var(--ease-enter), box-shadow var(--d-micro) var(--ease-enter);
+}
+.type-face:hover {
+  border-color: rgba(23, 21, 20, 0.32);
+}
+.type-face[aria-checked="true"] {
+  border-color: var(--rose-deep);
+  box-shadow: inset 0 0 0 1px var(--rose-deep);
+}
+.type-face:focus-visible {
+  outline: 2px solid var(--rose-deep);
+  outline-offset: 3px;
+}
+.type-face-sample {
+  font-size: 1.35rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.type-face-name {
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: .75rem;
+  line-height: 1.3;
+}
+.type-face[aria-checked="true"] .type-face-name {
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-decoration-color: var(--rose);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+@media (hover: none) {
+  .type-face:hover {
+    border-color: var(--line);
+  }
+  .type-face[aria-checked="true"]:hover {
+    border-color: var(--rose-deep);
+  }
+}
+
+/* The writer's own type, when they chose some. Keyed off .letter-stack's data attributes so a
+   letter that keeps the room's pair renders exactly as the room set it. Specificity sits one
+   step above the per-room letter rules. */
+.letter-stack[data-heading-font] .letter-lead,
+.letter-stack[data-heading-font] .letter-salutation,
+.letter-stack[data-heading-font] .letter-greeting {
+  font-family: var(--pick-heading);
+  font-style: var(--pick-heading-style);
+  font-weight: var(--pick-heading-weight);
+  letter-spacing: var(--pick-heading-track);
+}
+.letter-stack[data-heading-font] .letter-lead {
+  line-height: var(--pick-heading-lh);
+}
+.letter-stack[data-body-font][data-body-font] .letter-body {
+  font-family: var(--pick-body);
+  font-weight: var(--pick-body-weight);
+  font-size-adjust: var(--pick-body-adjust, none);
+  line-height: var(--pick-body-lh, var(--room-letter-lh));
+}
+
 /* A send that never left: the envelope comes open again and says so, in place. */
 .seal-overlay[data-failed="true"] {
   /* short phones: the actions scroll into reach instead of being cut off at the top */

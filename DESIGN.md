@@ -1359,3 +1359,7 @@ Primary write links use rose fill, white-paper text and a drawn SVG arrow. Hover
 - **Don't** synthesize physical envelope or paper geometry with CSS.
 
 Verification: values and behavior were checked against `unsaid.css`, `Home.tsx`, `EditorialHero.tsx`, `TactileLetter.tsx`, `TemplatePicker.tsx` and `index.html`. The independent final reviewer verdict is **ship**. PRODUCT.md and this file both use the product name Unsaid; the existing prototype surface brief records its separate dark-house study. Neither is changed or promoted into this shell's visual rules.
+
+### Letter type (writer's choice)
+
+Each room's typefaces are its defaults, not a lock. In step 2 the composer offers two keyboard radiogroups of specimen tiles: **Heading** (Playfair Display, Cormorant, Georgia, Bricolage, Courier Prime) and **Letter** (Lato, DM Sans, Inter, Archivo, Georgia, Courier Prime, Rahul Script). The room's own pair is shown selected and labelled "the room's own"; choosing it again returns that side to the room. Any other pick survives mood switches. Rahul Script is the author's handwriting, self-hosted as `rahul-script-400.woff2` and offered for the letter body only; `font-size-adjust` matches its x-height to the room's body size. The choice travels as `font_key` (`"<heading>.<body>"`, `-` for the room's own), validated against the allowlist in `packages/shared/src/fonts.ts`; `.letter-stack[data-heading-font]` / `[data-body-font]` apply it, so letters without a choice render exactly as before.

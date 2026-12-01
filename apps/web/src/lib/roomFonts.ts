@@ -42,12 +42,16 @@ function roomFamilies(mood: TemplateId): string[] {
  * Waits for a room's typefaces so the letter never re-sets itself mid-reveal.
  * Capped: the ceremony is never a hostage, so a slow font network falls back after `timeout`.
  */
-export function whenRoomFontsReady(mood: TemplateId, timeout = 1200): Promise<void> {
+export function whenRoomFontsReady(
+  mood: TemplateId,
+  timeout = 1200,
+  extraFamilies: string[] = [],
+): Promise<void> {
   if (typeof document === "undefined" || !("fonts" in document)) return Promise.resolve();
   const ready = loadRoomFontSheet()
     .then(() =>
       Promise.all(
-        roomFamilies(mood).flatMap((family) => [
+        [...roomFamilies(mood), ...extraFamilies].flatMap((family) => [
           document.fonts.load(`400 1em ${family}`),
           document.fonts.load(`italic 400 1em ${family}`),
         ]),

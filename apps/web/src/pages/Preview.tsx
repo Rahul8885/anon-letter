@@ -1,4 +1,4 @@
-import { LETTER_TTL_SECONDS } from "@anonletter/shared";
+import { LETTER_TTL_SECONDS, formatFontKey } from "@anonletter/shared";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "../components/ui/Button";
@@ -74,7 +74,7 @@ export function Preview() {
           from_hint: draft.fromHint.trim() || null,
           accent: draft.accent,
           bg_color: null,
-          font_key: null,
+          font_key: formatFontKey(draft.headingFont, draft.bodyFont) ?? null,
           status: "sent",
           read_at: null,
           created_at: createdAt,
