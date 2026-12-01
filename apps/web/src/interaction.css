@@ -1607,6 +1607,97 @@ html {
   padding-top: 18px;
 }
 
+/* The sheet writes in the letter's own type, so the writer sees what the reader will. Falls
+   back to the shell's faces if no face is passed. */
+.sheet-heading-input {
+  font-family: var(--sheet-heading, var(--font-display));
+  font-style: var(--sheet-heading-style, normal);
+  font-weight: var(--sheet-heading-weight, 700);
+  letter-spacing: var(--sheet-heading-track, -.02em);
+}
+.sheet-textarea {
+  font-family: var(--sheet-body, var(--font-body));
+  font-weight: var(--sheet-body-weight, 400);
+  font-size-adjust: var(--sheet-body-adjust, none);
+  line-height: var(--sheet-body-lh, 1.8);
+}
+
+/* Phones: the sheet and the letter take turns in one place; the pickers stay underneath both,
+   so a font tapped in the letter view re-sets the letter right above it. */
+.compose-view-switch {
+  display: none;
+}
+@media (max-width: 900px) {
+  .compose-work {
+    row-gap: 24px;
+  }
+  .compose-write-col {
+    display: contents;
+  }
+  .compose-view-switch {
+    order: 1;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 4px;
+    background: var(--paper);
+  }
+  .compose-view-switch button {
+    min-height: 48px;
+    padding: 0 8px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: .9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color var(--d-micro) var(--ease-enter), border-color var(--d-micro) var(--ease-enter);
+  }
+  .compose-view-switch button[aria-pressed="true"] {
+    color: var(--ink);
+    border-bottom: 2px solid var(--rose-deep);
+  }
+  .compose-view-switch button:focus-visible {
+    outline: 2px solid var(--rose-deep);
+    outline-offset: -2px;
+  }
+  .compose-work .sheet {
+    order: 2;
+  }
+  .compose-work .compose-letter-preview {
+    order: 3;
+  }
+  .compose-work .mood-switch {
+    order: 4;
+    margin-top: 8px;
+  }
+  .compose-work .type-switch {
+    order: 5;
+    margin-top: 8px;
+  }
+  .compose-work[data-view="letter"] .sheet {
+    display: none;
+  }
+  .compose-work[data-view="letter"] .compose-letter-preview {
+    display: block;
+  }
+  .compose-work .sheet-counter {
+    white-space: nowrap;
+  }
+  .compose-work .compose-letter-preview .preview-label {
+    display: none;
+  }
+  .compose-work .preview-open {
+    width: 100%;
+    justify-content: center;
+    min-height: 48px;
+  }
+}
+
 .success-title {
   margin: 16px 0;
 }

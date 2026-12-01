@@ -1,4 +1,6 @@
+import type { BodyFont, HeadingFont } from "@anonletter/shared";
 import { useEffect, useId, useRef, useState } from "react";
+import { faceVars } from "../../lib/letterFonts";
 
 const MAX = 800;
 const NEAR = 720;
@@ -17,6 +19,8 @@ export function MessageSheet({
   heading,
   roomHeading,
   onHeadingChange,
+  headingFace,
+  bodyFace,
 }: {
   value: string;
   onChange: (next: string) => void;
@@ -26,6 +30,9 @@ export function MessageSheet({
   /** The room's own heading, on one line. */
   roomHeading: string;
   onHeadingChange: (next: string | null) => void;
+  /** The letter's faces, so the writer sees their words in the type the reader will. */
+  headingFace?: HeadingFont;
+  bodyFace?: BodyFont;
 }) {
   const id = useId();
   const headingId = `${id}-heading`;
@@ -49,7 +56,11 @@ export function MessageSheet({
   }, [level, value.length]);
 
   return (
-    <div className="sheet tex-light" data-level={level}>
+    <div
+      className="sheet tex-light"
+      data-level={level}
+      style={faceVars("sheet", headingFace, bodyFace)}
+    >
       <div className="sheet-heading">
         <div className="sheet-heading-row">
           <label htmlFor={headingId}>Heading</label>
@@ -91,7 +102,11 @@ export function MessageSheet({
       />
       <div className="sheet-meta">
         {/* the draft lives in sessionStorage: it survives a refresh, not closing the tab */}
-        <span>{moodName} · draft stays in this tab</span>
+        <span>
+          {moodName}
+          {headingFace && bodyFace && ` · ${headingFace.name} / ${bodyFace.name}`} · draft stays in
+          this tab
+        </span>
         <span id={counterId} className="sheet-counter">
           {full ? "That’s the whole page · " : ""}
           {value.length} / {MAX}
