@@ -1,7 +1,7 @@
-import { formatFontKey } from "@anonletter/shared";
+import { ROOM_FONT_DEFAULTS, bodyFont, formatFontKey, headingFont } from "@anonletter/shared";
 import { AnimatePresence, m } from "framer-motion";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { FontPicker } from "../components/composer/FontPicker";
 import { LivePreview } from "../components/composer/LivePreview";
@@ -110,6 +110,9 @@ export function Compose() {
   const [seal, setSeal] = useState<SealPhase | null>(null);
   const isSealing = seal !== null;
   const [failure, setFailure] = useState<SendFailure | null>(null);
+  /** Phones only: the sheet and the letter take turns in the same place. */
+  const [view, setView] = useState<"write" | "letter">("write");
+  const workRef = useRef<HTMLDivElement>(null);
   const sealTimers = useRef<number[]>([]);
   const swatchRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const stepHeading = useRef<HTMLHeadingElement>(null);
@@ -119,6 +122,7 @@ export function Compose() {
   useLayoutEffect(() => {
     if (previousStep.current === store.step) return;
     previousStep.current = store.step;
+    setView("write");
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     stepHeading.current?.focus({ preventScroll: true });
     const composer = document.getElementById("composer");
@@ -195,6 +199,9 @@ export function Compose() {
   const r = room(store.mood);
   const roomHeading = defaultHeading(store.mood).replace(/\n/g, " ");
   const fontKey = formatFontKey(store.headingFont, store.bodyFont) ?? null;
+  const roomFonts = ROOM_FONT_DEFAULTS[store.mood];
+  const headingFace = headingFont(store.headingFont ?? roomFonts.heading);
+  const bodyFace = bodyFont(store.bodyFont ?? roomFonts.body);
   const ownHeading = store.heading?.replace(/\s+/g, " ").trim() ?? "";
   const customHeading = ownHeading && ownHeading !== roomHeading ? ownHeading : null;
   const emailValid = EMAIL.test(store.recipientEmail.trim());
@@ -235,6 +242,16 @@ export function Compose() {
       window.setTimeout(() => setSeal(phase), at),
     );
     await wait(SEAL_DONE);
+  }
+
+  /** Swaps sheet and letter; if the switch was stuck mid-page, brings the new view's top into sight. */
+  function showView(next: "write" | "letter") {
+    // render the swap first, so the scroll measures the new layout and not the old one
+    flushSync(() => setView(next));
+    const work = workRef.current;
+    if (work && work.getBoundingClientRect().top < 0) {
+      work.scrollIntoView({ block: "start", behavior: "instant" });
+    }
   }
 
   function onSwatchKey(event: React.KeyboardEvent, index: number) {
@@ -320,8 +337,26 @@ export function Compose() {
             {store.step === 1 && <TemplatePicker value={store.mood} onChange={store.setMood} />}
 
             {store.step === 2 && (
-              <div className="compose-split compose-work">
-                <div>
+              <div ref={workRef} className="compose-split compose-work" data-view={view}>
+                {/* biome-ignore lint/a11y/useSemanticElements: a two-button view toggle, not a form
+                    field set; aria-pressed carries the state */}
+                <div className="compose-view-switch" role="group" aria-label="Show">
+                  <button
+                    type="button"
+                    aria-pressed={view === "write"}
+                    onClick={() => showView("write")}
+                  >
+                    Write
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={view === "letter"}
+                    onClick={() => showView("letter")}
+                  >
+                    See the letter
+                  </button>
+                </div>
+                <div className="compose-write-col">
                   <MessageSheet
                     value={store.message}
                     onChange={store.setMessage}
@@ -329,6 +364,8 @@ export function Compose() {
                     heading={store.heading}
                     roomHeading={roomHeading}
                     onHeadingChange={store.setHeading}
+                    headingFace={headingFace}
+                    bodyFace={bodyFace}
                   />
                   <div className="mood-switch">
                     <p className="mood-switch-label">
@@ -370,17 +407,6 @@ export function Compose() {
                     onHeadingChange={store.setHeadingFont}
                     onBodyChange={store.setBodyFont}
                   />
-                  <Link
-                    className="compose-mobile-preview"
-                    to="/preview"
-                    state={{ fromComposer: true }}
-                    aria-disabled={!store.message.trim()}
-                    onClick={(event) => {
-                      if (!store.message.trim()) event.preventDefault();
-                    }}
-                  >
-                    Preview letter <span aria-hidden="true">↗</span>
-                  </Link>
                 </div>
                 <LivePreview
                   mood={store.mood}

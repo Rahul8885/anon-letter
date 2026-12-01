@@ -1,4 +1,10 @@
-import { bodyFont, headingFont, parseFontKey } from "@anonletter/shared";
+import {
+  type BodyFont,
+  type HeadingFont,
+  bodyFont,
+  headingFont,
+  parseFontKey,
+} from "@anonletter/shared";
 import type { CSSProperties } from "react";
 
 /**
@@ -16,22 +22,9 @@ export function letterFontProps(fontKey: string | null | undefined): {
   const body = bodyFont(choice?.body);
   if (!heading && !body) return {};
 
-  const style: Record<string, string> = {};
-  if (heading) {
-    style["--pick-heading"] = heading.stack;
-    style["--pick-heading-style"] = heading.style;
-    style["--pick-heading-weight"] = String(heading.weight);
-    style["--pick-heading-lh"] = String(heading.lineHeight);
-    style["--pick-heading-track"] = heading.tracking;
-  }
-  if (body) {
-    style["--pick-body"] = body.stack;
-    style["--pick-body-weight"] = String(body.weight);
-    if (body.sizeAdjust) style["--pick-body-adjust"] = String(body.sizeAdjust);
-    if (body.lineHeight) style["--pick-body-lh"] = String(body.lineHeight);
-  }
+  const style = faceVars("pick", heading, body);
   return {
-    style: style as CSSProperties,
+    style,
     "data-heading-font": heading?.key,
     "data-body-font": body?.key,
   };
@@ -43,4 +36,26 @@ export function pickedFamilies(fontKey: string | null | undefined): string[] {
   return [headingFont(choice?.heading)?.stack, bodyFont(choice?.body)?.stack]
     .map((stack) => stack?.split(",")[0]?.trim())
     .filter((family): family is string => Boolean(family));
+}
+
+/**
+ * A face pair as custom properties under one prefix (`--<prefix>-heading`, `--<prefix>-body`…),
+ * shared by the letter and the writing sheet so the two can never drift apart.
+ */
+export function faceVars(prefix: string, heading?: HeadingFont, body?: BodyFont): CSSProperties {
+  const vars: Record<string, string> = {};
+  if (heading) {
+    vars[`--${prefix}-heading`] = heading.stack;
+    vars[`--${prefix}-heading-style`] = heading.style;
+    vars[`--${prefix}-heading-weight`] = String(heading.weight);
+    vars[`--${prefix}-heading-lh`] = String(heading.lineHeight);
+    vars[`--${prefix}-heading-track`] = heading.tracking;
+  }
+  if (body) {
+    vars[`--${prefix}-body`] = body.stack;
+    vars[`--${prefix}-body-weight`] = String(body.weight);
+    if (body.sizeAdjust) vars[`--${prefix}-body-adjust`] = String(body.sizeAdjust);
+    if (body.lineHeight) vars[`--${prefix}-body-lh`] = String(body.lineHeight);
+  }
+  return vars as CSSProperties;
 }
