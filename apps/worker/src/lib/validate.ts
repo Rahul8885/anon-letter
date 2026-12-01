@@ -1,4 +1,4 @@
-import type { TemplateId } from "@anonletter/shared";
+import { type TemplateId, parseFontKey } from "@anonletter/shared";
 import { z } from "zod";
 
 export const TEMPLATE_IDS: TemplateId[] = [
@@ -41,7 +41,10 @@ export const CreateMessageSchema = z
     from_hint: optionalText(60, "The signature"),
     bg_color: hex.optional(),
     accent: hex.optional(),
-    font_key: optionalText(40, "The font key"),
+    font_key: optionalText(40, "The font key").refine(
+      (value) => value === undefined || parseFontKey(value) !== null,
+      "Unknown font",
+    ),
   })
   .superRefine((input, ctx) => {
     if (input.delivery_method === "email" && !input.recipient_email) {

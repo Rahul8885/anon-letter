@@ -15,6 +15,9 @@ interface ComposerState {
   deliveryMethod: "email" | "link";
   /** Accent override. Null keeps the room's own accent. */
   accent: string | null;
+  /** Letter typefaces (font keys). Null follows the room; a pick survives mood switches. */
+  headingFont: string | null;
+  bodyFont: string | null;
   isSubmitting: boolean;
   submitError: string | null;
 
@@ -28,6 +31,8 @@ interface ComposerState {
   setRecipientEmail: (email: string) => void;
   setDeliveryMethod: (method: "email" | "link") => void;
   setAccent: (accent: string | null) => void;
+  setHeadingFont: (key: string | null) => void;
+  setBodyFont: (key: string | null) => void;
   setSubmitting: (value: boolean) => void;
   setSubmitError: (error: string | null) => void;
   /** After a send: the words are gone, the room stays for the success page. */
@@ -44,6 +49,8 @@ const initial = {
   recipientEmail: "",
   deliveryMethod: "email" as "email" | "link",
   accent: null,
+  headingFont: null as string | null,
+  bodyFont: null as string | null,
   isSubmitting: false,
   submitError: null,
 };
@@ -67,6 +74,8 @@ export const useComposerStore = create<ComposerState>()(
       setRecipientEmail: (recipientEmail) => set({ recipientEmail }),
       setDeliveryMethod: (deliveryMethod) => set({ deliveryMethod }),
       setAccent: (accent) => set({ accent }),
+      setHeadingFont: (headingFont) => set({ headingFont }),
+      setBodyFont: (bodyFont) => set({ bodyFont }),
       setSubmitting: (isSubmitting) => set({ isSubmitting }),
       setSubmitError: (submitError) => set({ submitError }),
       finish: () => set((s) => ({ ...initial, mood: s.mood, deliveryMethod: s.deliveryMethod })),
@@ -84,6 +93,8 @@ export const useComposerStore = create<ComposerState>()(
         fromHint: s.fromHint,
         deliveryMethod: s.deliveryMethod,
         accent: s.accent,
+        headingFont: s.headingFont,
+        bodyFont: s.bodyFont,
       }),
     },
   ),

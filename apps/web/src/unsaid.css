@@ -27,6 +27,14 @@
   font-style: normal;
   font-display: swap;
 }
+/* The author's own handwriting; offered only for the letter body. */
+@font-face {
+  font-family: "Rahul Script";
+  src: url("/fonts/rahul-script-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   color-scheme: light;

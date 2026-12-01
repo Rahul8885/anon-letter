@@ -1,7 +1,9 @@
+import { formatFontKey } from "@anonletter/shared";
 import { AnimatePresence, m } from "framer-motion";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { FontPicker } from "../components/composer/FontPicker";
 import { LivePreview } from "../components/composer/LivePreview";
 import { MessageSheet } from "../components/composer/MessageSheet";
 import { TemplatePicker } from "../components/composer/TemplatePicker";
@@ -192,6 +194,7 @@ export function Compose() {
 
   const r = room(store.mood);
   const roomHeading = defaultHeading(store.mood).replace(/\n/g, " ");
+  const fontKey = formatFontKey(store.headingFont, store.bodyFont) ?? null;
   const ownHeading = store.heading?.replace(/\s+/g, " ").trim() ?? "";
   const customHeading = ownHeading && ownHeading !== roomHeading ? ownHeading : null;
   const emailValid = EMAIL.test(store.recipientEmail.trim());
@@ -257,6 +260,7 @@ export function Compose() {
         recipient_email: store.deliveryMethod === "email" ? store.recipientEmail.trim() : undefined,
         from_hint: store.fromHint.trim() || undefined,
         accent: store.accent ?? undefined,
+        font_key: fontKey ?? undefined,
       });
       const [result] = await Promise.all([request, ceremony]);
       const receipt = {
@@ -359,6 +363,13 @@ export function Compose() {
                       Switch any time. Your words stay exactly where they are.
                     </p>
                   </div>
+                  <FontPicker
+                    mood={store.mood}
+                    heading={store.headingFont}
+                    body={store.bodyFont}
+                    onHeadingChange={store.setHeadingFont}
+                    onBodyChange={store.setBodyFont}
+                  />
                   <Link
                     className="compose-mobile-preview"
                     to="/preview"
@@ -377,6 +388,7 @@ export function Compose() {
                   heading={store.heading}
                   fromHint={store.fromHint}
                   accent={store.accent}
+                  fontKey={fontKey}
                 />
               </div>
             )}
@@ -462,6 +474,7 @@ export function Compose() {
                   heading={store.heading}
                   fromHint={store.fromHint}
                   accent={store.accent}
+                  fontKey={fontKey}
                 />
               </div>
             )}
@@ -515,6 +528,7 @@ export function Compose() {
                   heading={store.heading}
                   fromHint={store.fromHint}
                   accent={store.accent}
+                  fontKey={fontKey}
                 />
               </div>
             )}

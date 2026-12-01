@@ -6,6 +6,7 @@ import { LetterLead, LetterRoom } from "../components/templates/LetterRoom";
 import { StaggeredText } from "../components/ui/StaggeredText";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { RequestError, api } from "../lib/api";
+import { letterFontProps, pickedFamilies } from "../lib/letterFonts";
 import { SAMPLE_MESSAGE, room } from "../lib/moods";
 import { whenRoomFontsReady } from "../lib/roomFonts";
 import { useComposerStore } from "../store/composerStore";
@@ -54,7 +55,11 @@ export function Message() {
       .getMessage(slug)
       .then(async (result) => {
         // Hold the loading state until the room's typeface is in, so the reveal never re-sets mid-ceremony.
-        await whenRoomFontsReady(result.data.template_id);
+        await whenRoomFontsReady(
+          result.data.template_id,
+          undefined,
+          pickedFamilies(result.data.font_key),
+        );
         setData(result.data);
       })
       .catch((err) =>
@@ -136,7 +141,7 @@ export function Reveal({ data, preview = false }: { data: Data; preview?: boolea
       style={data.accent ? { ["--room-accent" as string]: data.accent } : undefined}
     >
       <TactileLetter mood={data.template_id} onOpened={handleOpened} onSkip={handleSkip}>
-        <div className="letter-stack">
+        <div className="letter-stack" {...letterFontProps(data.font_key)}>
           <LetterLead
             mood={data.template_id}
             heading={data.heading}

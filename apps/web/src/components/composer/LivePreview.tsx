@@ -1,6 +1,7 @@
 import type { TemplateId } from "@anonletter/shared";
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
+import { letterFontProps } from "../../lib/letterFonts";
 import { room } from "../../lib/moods";
 import { Arrow } from "../editorial/EditorialHero";
 import { LetterSheet } from "../envelope/LetterSheet";
@@ -17,12 +18,14 @@ export function LivePreview({
   heading,
   fromHint,
   accent,
+  fontKey,
 }: {
   mood: TemplateId;
   message: string;
   heading: string | null;
   fromHint: string;
   accent?: string | null;
+  fontKey?: string | null;
 }) {
   const r = room(mood);
 
@@ -33,7 +36,7 @@ export function LivePreview({
         mood={mood}
         style={accent ? ({ "--room-accent": accent } as CSSProperties) : undefined}
       >
-        <div className="letter-stack">
+        <div className="letter-stack" {...letterFontProps(fontKey)}>
           <LetterLead mood={mood} show heading={heading} />
           <p className="letter-body">
             {message || "Your words will settle here as you write them."}

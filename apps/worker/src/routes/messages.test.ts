@@ -140,6 +140,21 @@ describe("POST /messages", () => {
     expect(inserts()[0].args[8]).toBeNull();
   });
 
+  it("stores a known font choice as given", async () => {
+    await create({ ...letter, delivery_method: "link", font_key: "-.rahul-script" });
+    expect(inserts()[0].args[7]).toBe("-.rahul-script");
+  });
+
+  it("rejects an unknown font", async () => {
+    const response = await create({ ...letter, delivery_method: "link", font_key: "comic.-" });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({
+      code: "VALIDATION_ERROR",
+      error: "Unknown font",
+    });
+    expect(inserts()).toHaveLength(0);
+  });
+
   it("stores the writer's heading, trimmed, and rejects one past 80 characters", async () => {
     await create({ ...letter, delivery_method: "link", heading: "  For you, finally.  " });
     expect(inserts()[0].args[8]).toBe("For you, finally.");
