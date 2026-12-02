@@ -552,9 +552,10 @@ svg {
 }
 .mood-caption {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  gap: 6px;
+  text-align: center;
   max-width: 600px;
   margin: 44px auto 0;
   font-size: .875rem;
@@ -569,6 +570,22 @@ svg {
 }
 .mood-caption p span {
   color: var(--muted);
+}
+.mood-caption .mood-hint {
+  min-height: 0;
+  margin: 0;
+  color: var(--ink-soft);
+}
+.mood-hint-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .mood-hint-fine {
+    display: none;
+  }
+  .mood-hint-touch {
+    display: inline;
+  }
 }
 .text-link {
   display: inline-flex;
@@ -1401,7 +1418,7 @@ svg {
     margin-top: 10px;
   }
   .mood-caption {
-    margin-top: 38px;
+    margin-top: 30px;
   }
   .how-section,
   .privacy-section,

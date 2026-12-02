@@ -347,6 +347,16 @@ html {
   opacity: 1;
   scale: 1;
 }
+/* Landing: the selection follows the pointer, so the check is kept for the moment of choosing. */
+@media (hover: hover) {
+  .mood-desk .stationery-picker .card.is-selected:not(.is-committing) .card-check {
+    opacity: 0;
+    scale: 0.6;
+  }
+  .mood-desk .stationery-picker .card.is-selected:not(.is-committing) .card-check path {
+    stroke-dashoffset: 1;
+  }
+}
 .stationery-picker .card-check path {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
@@ -609,11 +619,8 @@ html {
     text-align: center;
     gap: 18px;
   }
-  .mood-caption .btn-outline {
-    width: min(100%, 340px);
-  }
   /* the centred card already names the mood; keep the caption for screen readers only */
-  .mood-caption p {
+  .mood-caption p:not(.mood-hint) {
     position: absolute;
     width: 1px;
     height: 1px;

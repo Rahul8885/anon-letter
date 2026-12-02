@@ -1,5 +1,6 @@
 import type { TemplateId } from "@anonletter/shared";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useReducedMotion } from "../../hooks/useReducedMotion";
 import { photo } from "../../lib/images";
 import { ROOM_LIST } from "../../lib/moods";
 import { rovingIndex } from "../../lib/roving";
@@ -10,26 +11,69 @@ import { rovingIndex } from "../../lib/roving";
  * without recoloring the art. The check stays mounted so it can draw in and out.
  *
  * Radiogroup with roving tabindex: arrows move, space or enter selects.
+ *
+ * With `onCommit` the envelopes become the way in: a tap or Enter marks the choice, lets the
+ * check draw for a beat, then commits. Arrows only move focus, so browsing never navigates,
+ * and the cards are plain buttons — a radio that leaves the page would mislead a screen reader.
  */
+const COMMIT_BEAT = 260;
+
 export function TemplatePicker({
   value,
   onChange,
   onPreview,
+  onCommit,
 }: {
   value: TemplateId | null;
   onChange: (id: TemplateId) => void;
   onPreview?: (id: TemplateId | null) => void;
+  onCommit?: (id: TemplateId) => void;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const commitTimer = useRef<number | null>(null);
+  const [committing, setCommitting] = useState<TemplateId | null>(null);
+  const commits = Boolean(onCommit);
+
+  useEffect(
+    () => () => {
+      if (commitTimer.current !== null) window.clearTimeout(commitTimer.current);
+    },
+    [],
+  );
+
+  function commit(index: number, card: HTMLElement) {
+    if (!onCommit || commitTimer.current !== null) return;
+    const id = ROOM_LIST[index].id;
+    // on a swipe row a tap on a half-hidden envelope only brings it forward; a whole one opens
+    const list = listRef.current;
+    if (list && list.scrollWidth > list.clientWidth) {
+      const row = list.getBoundingClientRect();
+      const box = card.getBoundingClientRect();
+      if (box.left < row.left - 1 || box.right > row.right + 1) {
+        select(index, card);
+        return;
+      }
+    }
+    select(index, card);
+    setCommitting(id);
+    commitTimer.current = window.setTimeout(
+      () => {
+        commitTimer.current = null;
+        onCommit(id);
+      },
+      reduced ? 0 : COMMIT_BEAT,
+    );
+  }
 
   function onKeyDown(event: React.KeyboardEvent, index: number) {
     const next = rovingIndex(event.key, index, ROOM_LIST.length);
     if (next === null) return;
     event.preventDefault();
 
-    const target = listRef.current?.querySelectorAll<HTMLButtonElement>("[role='radio']")[next];
+    const target = listRef.current?.querySelectorAll<HTMLButtonElement>("[data-stationery]")[next];
     target?.focus();
-    select(next, target);
+    if (!commits) select(next, target);
   }
 
   // On phones the desk is a swipeable row: the chosen letter starts in the middle...
@@ -37,7 +81,7 @@ export function TemplatePicker({
   useLayoutEffect(() => {
     const list = listRef.current;
     const index = ROOM_LIST.findIndex((r) => r.id === value);
-    const card = list?.querySelectorAll<HTMLElement>("[role='radio']")[index];
+    const card = list?.querySelectorAll<HTMLElement>("[data-stationery]")[index];
     if (!list || !card || list.scrollWidth <= list.clientWidth) return;
     list.scrollLeft = card.offsetLeft - (list.clientWidth - card.offsetWidth) / 2;
   }, []);
@@ -53,7 +97,7 @@ export function TemplatePicker({
       window.clearTimeout(timer);
       if (!list || list.scrollWidth <= list.clientWidth) return;
       const centre = list.scrollLeft + list.clientWidth / 2;
-      const cards = Array.from(list.querySelectorAll<HTMLElement>("[role='radio']"));
+      const cards = Array.from(list.querySelectorAll<HTMLElement>("[data-stationery]"));
       let nearest = 0;
       cards.forEach((card, i) => {
         const distance = (c: HTMLElement) => Math.abs(c.offsetLeft + c.offsetWidth / 2 - centre);
@@ -94,8 +138,8 @@ export function TemplatePicker({
     <div
       ref={listRef}
       className="picker stationery-picker"
-      role="radiogroup"
-      aria-label="Letter mood"
+      role={commits ? "group" : "radiogroup"}
+      aria-label={commits ? "Choose a mood to start writing" : "Letter mood"}
       onPointerLeave={() => onPreview?.(null)}
     >
       {ROOM_LIST.map((r, i) => {
@@ -104,14 +148,16 @@ export function TemplatePicker({
           <button
             key={r.id}
             type="button"
-            // biome-ignore lint/a11y/useSemanticElements: ARIA APG radiogroup with roving
-            // tabindex — a native input cannot carry the card's art and hover reveal
-            role="radio"
-            aria-checked={selected}
+            // ARIA APG radiogroup with roving tabindex — a native input cannot carry the card's
+            // art and hover reveal. In commit mode the cards are plain buttons.
+            role={commits ? undefined : "radio"}
+            aria-checked={commits ? undefined : selected}
+            aria-current={commits && selected ? "true" : undefined}
+            aria-label={commits ? `Write in ${r.name}. ${r.useCase}` : undefined}
             tabIndex={selected || (!value && i === 0) ? 0 : -1}
-            className={`card ${selected ? "is-selected" : ""} ${r.dark ? "is-dark" : ""}`}
+            className={`card ${selected ? "is-selected" : ""} ${committing === r.id ? "is-committing" : ""} ${r.dark ? "is-dark" : ""}`}
             data-stationery={r.id}
-            onClick={(e) => select(i, e.currentTarget)}
+            onClick={(e) => (commits ? commit(i, e.currentTarget) : select(i, e.currentTarget))}
             onKeyDown={(e) => onKeyDown(e, i)}
             onPointerEnter={(e) => e.pointerType === "mouse" && onPreview?.(r.id)}
             onFocus={() => onPreview?.(r.id)}

@@ -1,7 +1,7 @@
 import type { TemplateId } from "@anonletter/shared";
 import { AnimatePresence, m } from "framer-motion";
 import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { TemplatePicker } from "../components/composer/TemplatePicker";
 import { Arrow, EditorialHero } from "../components/editorial/EditorialHero";
 import { StaggeredText } from "../components/ui/StaggeredText";
@@ -35,14 +35,17 @@ const swap = {
   transition: { duration: DURATION.ui, ease: EASE_ENTER },
 };
 
+/** A chosen mood goes straight to the page: the room is already picked, so step 1 is skipped. */
 function writeIn(mood: TemplateId) {
-  useComposerStore.getState().setMood(mood);
+  const store = useComposerStore.getState();
+  store.setMood(mood);
+  store.setStep(2);
 }
 
 export function Home() {
+  // the last envelope looked at stays shown in the caption and the recipient sample
   const [mood, setMood] = useState<TemplateId>("soft-bloom");
-  const [preview, setPreview] = useState<TemplateId | null>(null);
-  const shown = preview ?? mood;
+  const navigate = useNavigate();
   const site = useRef<HTMLDivElement>(null);
   const stockFilterId = `recipient-stock-${useId().replace(/:/g, "")}`;
   useReveal(site);
@@ -73,20 +76,30 @@ export function Home() {
             <p>Five rooms for five different ways of saying something.</p>
           </div>
           <div className="mood-desk" data-reveal="desk">
-            <TemplatePicker value={mood} onChange={setMood} onPreview={setPreview} />
+            <TemplatePicker
+              value={mood}
+              onChange={setMood}
+              onPreview={(id) => id && setMood(id)}
+              onCommit={(id) => {
+                writeIn(id);
+                navigate("/compose");
+              }}
+            />
           </div>
           <div className="mood-caption">
             <p aria-live="polite">
               <AnimatePresence mode="wait" initial={false}>
-                <m.span className="mood-caption-text" key={shown} {...swap}>
-                  <strong>{room(shown).name}</strong>
-                  <span>{room(shown).useCase}</span>
+                <m.span className="mood-caption-text" key={mood} {...swap}>
+                  <strong>{room(mood).name}</strong>
+                  <span>{room(mood).useCase}</span>
                 </m.span>
               </AnimatePresence>
             </p>
-            <Link className="btn-outline" to="/compose" onClick={() => writeIn(mood)}>
-              Write in {room(mood).name} <Arrow />
-            </Link>
+            {/* the envelope is the action; this only says so, worded for the pointer in hand */}
+            <p className="mood-hint">
+              <span className="mood-hint-fine">Choose an envelope to start writing.</span>
+              <span className="mood-hint-touch">Tap the centred envelope to start writing.</span>
+            </p>
           </div>
         </section>
         <section className="desk-section how-section" id="how" aria-labelledby="how-title">

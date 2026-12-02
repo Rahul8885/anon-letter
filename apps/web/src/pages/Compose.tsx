@@ -334,7 +334,13 @@ export function Compose() {
               <p>{sub}</p>
             </header>
 
-            {store.step === 1 && <TemplatePicker value={store.mood} onChange={store.setMood} />}
+            {store.step === 1 && (
+              <TemplatePicker
+                value={store.mood}
+                onChange={store.setMood}
+                onCommit={() => store.setStep(2)}
+              />
+            )}
 
             {store.step === 2 && (
               <div ref={workRef} className="compose-split compose-work" data-view={view}>
