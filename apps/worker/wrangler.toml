@@ -12,6 +12,7 @@ EMAIL_MODE = "resend"
 # Secrets — never put these in this file:
 #   wrangler secret put RESEND_API_KEY
 #   wrangler secret put IP_HASH_SALT
+#   wrangler secret put RESEND_WEBHOOK_SECRET   (whsec_… from Resend → Webhooks)
 
 [[d1_databases]]
 binding = "DB"

@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sendLetterEmail } from "../lib/email";
+import { domainAcceptsMail } from "../lib/mx";
 import { checkRateLimit } from "../lib/ratelimit";
 import { messages } from "./messages";
 
 vi.mock("../lib/email", () => ({ sendLetterEmail: vi.fn() }));
 vi.mock("../lib/ratelimit", () => ({ checkRateLimit: vi.fn() }));
+vi.mock("../lib/mx", () => ({ domainAcceptsMail: vi.fn() }));
 
 type Call = { sql: string; args: unknown[] };
 let calls: Call[];
@@ -57,6 +59,7 @@ beforeEach(() => {
   runResult = () => ({ success: true, meta: { changes: 1 } });
   vi.mocked(sendLetterEmail).mockResolvedValue({ ok: true });
   vi.mocked(checkRateLimit).mockResolvedValue({ allowed: true });
+  vi.mocked(domainAcceptsMail).mockResolvedValue(true);
 });
 
 describe("POST /messages", () => {
@@ -104,6 +107,35 @@ describe("POST /messages", () => {
     expect(result.slug).toMatch(/^[a-z0-9]{8}$/);
     expect(calls.some((call) => call.sql.startsWith("DELETE"))).toBe(false);
     expect(calls.flatMap((call) => call.args)).not.toContain("reader@example.com");
+  });
+
+  it("stores Resend's id as a queued delivery, never the address", async () => {
+    vi.mocked(sendLetterEmail).mockResolvedValue({ ok: true, id: "re_123" });
+    await create({ ...letter, recipient_email: "reader@example.com" });
+    const update = calls.find((call) => call.sql.includes("SET email_id"));
+    expect(update?.args.slice(0, 2)).toEqual(["re_123", "queued"]);
+  });
+
+  it("records a refused send as a failed delivery", async () => {
+    vi.mocked(sendLetterEmail).mockResolvedValue({ ok: false, reason: "Resend 422: invalid" });
+    await create({ ...letter, recipient_email: "reader@example.com" });
+    const update = calls.find((call) => call.sql.includes("SET email_id"));
+    expect(update?.args.slice(0, 2)).toEqual([null, "failed"]);
+  });
+
+  it("refuses an address whose domain takes no mail, before storing or counting it", async () => {
+    vi.mocked(domainAcceptsMail).mockResolvedValue(false);
+    const response = await create({ ...letter, recipient_email: "reader@gmial.con" });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ code: "VALIDATION_ERROR" });
+    expect(inserts()).toHaveLength(0);
+    expect(checkRateLimit).not.toHaveBeenCalled();
+    expect(sendLetterEmail).not.toHaveBeenCalled();
+  });
+
+  it("skips the domain check for share links", async () => {
+    await create({ ...letter, delivery_method: "link" });
+    expect(domainAcceptsMail).not.toHaveBeenCalled();
   });
 
   it("omits email_delivery for a share link", async () => {
@@ -237,6 +269,27 @@ describe("GET /messages/:slug", () => {
   it("returns 404 for unknown and malformed slugs", async () => {
     expect((await messages.request(`/${slug}`, {}, env)).status).toBe(404);
     expect((await messages.request("/not-a-slug!", {}, env)).status).toBe(404);
+  });
+});
+
+describe("GET /messages/:slug/delivery", () => {
+  const delivery = (target = slug) => messages.request(`/${target}/delivery`, {}, env);
+
+  it("returns the delivery outcome without opening the letter", async () => {
+    firstResult = () => ({ delivery: "bounced" });
+    const response = await delivery();
+    expect(await response.json()).toEqual({ success: true, delivery: "bounced" });
+    expect(calls.some((call) => call.sql.includes("read_at"))).toBe(false);
+  });
+
+  it("reports a spam complaint as delivered", async () => {
+    firstResult = () => ({ delivery: "complained" });
+    expect(await (await delivery()).json()).toMatchObject({ delivery: "delivered" });
+  });
+
+  it("returns 404 for unknown and malformed slugs", async () => {
+    expect((await delivery()).status).toBe(404);
+    expect((await delivery("BAD")).status).toBe(404);
   });
 });
 

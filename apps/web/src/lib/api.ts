@@ -2,6 +2,7 @@ import type {
   ApiError,
   CreateMessageRequest,
   CreateMessageResponse,
+  GetDeliveryResponse,
   GetMessageResponse,
 } from "@anonletter/shared";
 
@@ -59,6 +60,10 @@ export const api = {
   },
   getMessage(slug: string) {
     return request<GetMessageResponse>(`/messages/${slug}`);
+  },
+  /** Whether the delivery email arrived. Never opens the letter, so it can't mark it read. */
+  getDelivery(slug: string) {
+    return request<GetDeliveryResponse>(`/messages/${slug}/delivery`);
   },
   reportMessage(slug: string) {
     return request<{ success: true }>(`/messages/${slug}/report`, { method: "POST" });

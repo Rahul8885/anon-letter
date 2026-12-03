@@ -10,6 +10,8 @@ export interface Env {
   EMAIL_MODE?: "resend" | "log";
   /** Secret. Required when EMAIL_MODE is `resend`. */
   RESEND_API_KEY?: string;
+  /** Secret. Signing secret (`whsec_…`) of the Resend webhook that reports bounces and deliveries. */
+  RESEND_WEBHOOK_SECRET?: string;
   /** Secret. Mixed into IP hashes so stored rate-limit keys can't be reversed by brute force. */
   IP_HASH_SALT?: string;
 }

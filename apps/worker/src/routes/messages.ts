@@ -1,6 +1,8 @@
 import {
   type ApiError,
   type CreateMessageResponse,
+  type DeliveryStatus,
+  type GetDeliveryResponse,
   LETTER_TTL_SECONDS,
   type Message,
   TEMPLATES,
@@ -9,6 +11,7 @@ import { type Context, Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { Env } from "../env";
 import { sendLetterEmail } from "../lib/email";
+import { domainAcceptsMail } from "../lib/mx";
 import { checkRateLimit } from "../lib/ratelimit";
 import { generateSlug, isValidSlug } from "../lib/slug";
 import { CreateMessageSchema, firstIssue } from "../lib/validate";
@@ -38,6 +41,22 @@ messages.post("/", async (c) => {
   const body = await c.req.json().catch(() => null);
   const parsed = CreateMessageSchema.safeParse(body);
   if (!parsed.success) return fail(c, 400, "VALIDATION_ERROR", firstIssue(parsed.error));
+
+  // a domain that takes no mail is a typo, not a delivery: refuse before anything is stored or
+  // counted. Skipped in log mode so local dev works offline.
+  if (
+    parsed.data.delivery_method === "email" &&
+    parsed.data.recipient_email &&
+    c.env.EMAIL_MODE !== "log" &&
+    !(await domainAcceptsMail(parsed.data.recipient_email))
+  ) {
+    return fail(
+      c,
+      400,
+      "VALIDATION_ERROR",
+      "That email address can’t receive mail. Check the part after the @.",
+    );
+  }
 
   const ip = c.req.header("CF-Connecting-IP") ?? "unknown";
   const limit = await checkRateLimit(c.env.DB, ip, c.env.IP_HASH_SALT);
@@ -99,6 +118,12 @@ messages.post("/", async (c) => {
     // link to pass on themselves. The address is gone by now, so there is no retry from here.
     if (!sent.ok) console.error(`[email] delivery failed for ${slug}: ${sent.reason}`);
     emailDelivery = sent.ok ? "sent" : "failed";
+
+    // accepted is not delivered: keep Resend's id so its webhook can say what happened next
+    const delivery = sent.ok ? (sent.simulated ?? "queued") : "failed";
+    await c.env.DB.prepare("UPDATE messages SET email_id = ?, delivery = ? WHERE id = ?")
+      .bind(sent.ok ? (sent.id ?? null) : null, delivery, id)
+      .run();
   }
 
   return c.json<CreateMessageResponse>(
@@ -110,6 +135,25 @@ messages.post("/", async (c) => {
     },
     201,
   );
+});
+
+// GET /api/messages/:slug/delivery — the writer's success page asks whether the email arrived.
+// Reveals nothing but the outcome; a spam complaint reads as "delivered", so the writer never
+// learns how the reader took it. Does not open the letter.
+messages.get("/:slug/delivery", async (c) => {
+  const slug = c.req.param("slug");
+  if (!isValidSlug(slug)) return fail(c, 404, "NOT_FOUND", "Letter not found.");
+
+  const row = await c.env.DB.prepare("SELECT delivery FROM messages WHERE slug = ?")
+    .bind(slug)
+    .first<{ delivery: DeliveryStatus | "complained" | null }>();
+  if (!row) return fail(c, 404, "NOT_FOUND", "Letter not found.");
+
+  c.header("Cache-Control", "no-store");
+  return c.json<GetDeliveryResponse>({
+    success: true,
+    delivery: row.delivery === "complained" ? "delivered" : row.delivery,
+  });
 });
 
 // GET /api/messages/:slug — the recipient opens the letter; first open marks it read

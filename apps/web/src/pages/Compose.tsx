@@ -14,6 +14,7 @@ import { Field } from "../components/ui/Field";
 import { ProgressRail } from "../components/ui/ProgressRail";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { RequestError, api } from "../lib/api";
+import { suggestEmail } from "../lib/emailTypos";
 import { ROOM_LIST, SAMPLE_MESSAGE, room } from "../lib/moods";
 import { DURATION, EASE_ENTER } from "../lib/motion";
 import { whenStationeryReady } from "../lib/preloadImages";
@@ -209,6 +210,8 @@ export function Compose() {
     emailTouched && store.recipientEmail.trim() && !emailValid
       ? "That address looks unfinished. We only need it once."
       : null;
+  // offered once they've left the field, so it never nags mid-word
+  const emailSuggestion = emailTouched && emailValid ? suggestEmail(store.recipientEmail) : null;
 
   const canAdvance =
     (store.step === 1 && Boolean(store.mood)) ||
@@ -481,6 +484,18 @@ export function Compose() {
                           onChange={(e) => store.setRecipientEmail(e.target.value)}
                           placeholder="their@email.com"
                         />
+                        {emailSuggestion && (
+                          <p className="email-suggest" aria-live="polite">
+                            Did you mean{" "}
+                            <button
+                              type="button"
+                              onClick={() => store.setRecipientEmail(emailSuggestion)}
+                            >
+                              {emailSuggestion}
+                            </button>
+                            ?
+                          </p>
+                        )}
                       </m.div>
                     )}
                   </AnimatePresence>

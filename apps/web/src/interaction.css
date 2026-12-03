@@ -38,11 +38,9 @@ html {
   line-height: 1.25;
   text-decoration: none;
   cursor: pointer;
-  transition:
-    border-color var(--d-micro) var(--ease-enter),
-    background-color var(--d-micro) var(--ease-enter),
-    color var(--d-micro) var(--ease-enter),
-    scale var(--d-micro) var(--ease-enter);
+  transition: border-color var(--d-micro) var(--ease-enter), background-color var(--d-micro)
+    var(--ease-enter), color var(--d-micro) var(--ease-enter), scale var(--d-micro)
+    var(--ease-enter);
 }
 .btn-outline svg {
   width: 20px;
@@ -73,20 +71,17 @@ html {
 }
 
 .letter-cta {
-  transition:
-    background-color var(--d-micro) var(--ease-enter),
-    transform var(--d-micro) var(--ease-enter);
+  transition: background-color var(--d-micro) var(--ease-enter), transform var(--d-micro)
+    var(--ease-enter);
 }
 .letter-cta:hover {
   transform: none;
 }
 
 .nav-write {
-  transition:
-    border-color var(--d-micro) var(--ease-enter),
-    background-color var(--d-micro) var(--ease-enter),
-    color var(--d-micro) var(--ease-enter),
-    scale var(--d-micro) var(--ease-enter);
+  transition: border-color var(--d-micro) var(--ease-enter), background-color var(--d-micro)
+    var(--ease-enter), color var(--d-micro) var(--ease-enter), scale var(--d-micro)
+    var(--ease-enter);
 }
 .nav-write:hover {
   background: var(--rose-wash);
@@ -214,11 +209,8 @@ html {
   translate: calc(var(--px, 0) * 10px) calc(var(--py, 0) * 8px);
   /* the paper is taller than the envelope: closed, only its top may ever show */
   clip-path: inset(0 0 72% 0);
-  transition:
-    opacity 700ms,
-    transform var(--d-scene) var(--ease-enter),
-    translate 600ms var(--ease-enter),
-    clip-path var(--d-object) var(--ease-enter);
+  transition: opacity 700ms, transform var(--d-scene) var(--ease-enter), translate 600ms
+    var(--ease-enter), clip-path var(--d-object) var(--ease-enter);
 }
 .hero-letter-scene[data-open="true"] .scene-letter {
   clip-path: inset(0);
@@ -232,10 +224,8 @@ html {
 }
 .scene-envelope {
   translate: calc(var(--px, 0) * 16px) calc(var(--py, 0) * 12px);
-  transition:
-    transform var(--d-scene) var(--ease-enter),
-    opacity 700ms,
-    translate 600ms var(--ease-enter);
+  transition: transform var(--d-scene) var(--ease-enter), opacity 700ms, translate 600ms
+    var(--ease-enter);
 }
 .scene-envelope:focus-visible {
   transform: rotate(-7deg) translateY(-5px);
@@ -288,9 +278,7 @@ html {
 
 [data-reveal="true"],
 [data-reveal="paper"] {
-  transition:
-    opacity var(--d-object) var(--ease-enter),
-    translate var(--d-object) var(--ease-enter),
+  transition: opacity var(--d-object) var(--ease-enter), translate var(--d-object) var(--ease-enter),
     rotate var(--d-scene) var(--ease-enter);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -308,9 +296,7 @@ html {
 /* ---- 5 · Moods: a desk of five letters (§20) ---------------------------------- */
 
 .mood-desk .card {
-  transition:
-    opacity var(--d-object) var(--ease-enter),
-    translate var(--d-object) var(--ease-enter),
+  transition: opacity var(--d-object) var(--ease-enter), translate var(--d-object) var(--ease-enter),
     rotate var(--d-scene) var(--ease-enter);
 }
 .mood-desk .card:nth-child(2) {
@@ -326,10 +312,8 @@ html {
   transition-delay: 280ms;
 }
 .stationery-sample {
-  transition:
-    transform var(--d-ui) var(--ease-enter),
-    opacity var(--d-ui) var(--ease-enter),
-    scale var(--d-micro) var(--ease-enter);
+  transition: transform var(--d-ui) var(--ease-enter), opacity var(--d-ui) var(--ease-enter), scale
+    var(--d-micro) var(--ease-enter);
 }
 .stationery-picker .card-use {
   font-size: .8125rem;
@@ -339,9 +323,7 @@ html {
 .stationery-picker .card-check {
   opacity: 0;
   scale: 0.6;
-  transition:
-    opacity var(--d-micro) var(--ease-enter),
-    scale var(--d-ui) var(--ease-enter);
+  transition: opacity var(--d-micro) var(--ease-enter), scale var(--d-ui) var(--ease-enter);
 }
 .stationery-picker .card.is-selected .card-check {
   opacity: 1;
@@ -406,9 +388,7 @@ html {
   transition: transform 1200ms var(--ease-in-out) 100ms;
 }
 .letter-steps li {
-  transition:
-    opacity var(--d-object) var(--ease-enter),
-    translate var(--d-object) var(--ease-enter);
+  transition: opacity var(--d-object) var(--ease-enter), translate var(--d-object) var(--ease-enter);
 }
 .letter-steps li::before {
   transition: transform var(--d-ui) var(--ease-enter);
@@ -460,9 +440,7 @@ html {
   transition: transform 650ms var(--ease-in-out) 550ms;
 }
 .privacy-note {
-  transition:
-    opacity var(--d-object) var(--ease-enter),
-    translate var(--d-object) var(--ease-enter),
+  transition: opacity var(--d-object) var(--ease-enter), translate var(--d-object) var(--ease-enter),
     rotate var(--d-scene) var(--ease-enter);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -510,9 +488,7 @@ html {
   padding: 0;
 }
 .use-fragments li {
-  transition:
-    opacity var(--d-object) var(--ease-enter),
-    translate var(--d-object) var(--ease-enter),
+  transition: opacity var(--d-object) var(--ease-enter), translate var(--d-object) var(--ease-enter),
     rotate var(--d-scene) var(--ease-enter);
 }
 .use-fragments li:nth-child(2) {
@@ -533,9 +509,7 @@ html {
 .use-fragment {
   color: var(--ink-soft);
   min-height: 44px;
-  transition:
-    transform var(--d-ui) var(--ease-enter),
-    color var(--d-micro) var(--ease-enter);
+  transition: transform var(--d-ui) var(--ease-enter), color var(--d-micro) var(--ease-enter);
 }
 .use-fragment:hover,
 .use-fragment:focus-visible {
@@ -567,15 +541,12 @@ html {
 /* ---- 10 · Final invitation: the envelope arrives and answers the button --------- */
 
 .final-letter-cta > img {
-  transition:
-    opacity var(--d-object) var(--ease-enter),
-    translate var(--d-scene) var(--ease-enter),
+  transition: opacity var(--d-object) var(--ease-enter), translate var(--d-scene) var(--ease-enter),
     rotate var(--d-scene) var(--ease-enter);
 }
 .final-letter-cta > div {
-  transition:
-    opacity var(--d-object) var(--ease-enter) 120ms,
-    translate var(--d-object) var(--ease-enter) 120ms;
+  transition: opacity var(--d-object) var(--ease-enter) 120ms, translate var(--d-object)
+    var(--ease-enter) 120ms;
 }
 @media (prefers-reduced-motion: no-preference) {
   .js .final-letter-cta:not(.is-visible) > img {
@@ -877,9 +848,8 @@ html {
   font-size: .875rem;
   font-weight: 500;
   cursor: pointer;
-  transition:
-    border-color var(--d-micro) var(--ease-enter),
-    background-color var(--d-micro) var(--ease-enter);
+  transition: border-color var(--d-micro) var(--ease-enter), background-color var(--d-micro)
+    var(--ease-enter);
 }
 .toast-action:hover {
   border-color: var(--rose);
@@ -942,9 +912,7 @@ html {
   z-index: 12;
   transform-origin: 50% var(--flap-hinge);
   backface-visibility: visible;
-  transition:
-    transform 700ms var(--ease-in-out),
-    opacity 120ms linear 560ms;
+  transition: transform 700ms var(--ease-in-out), opacity 120ms linear 560ms;
 }
 .seal-letter {
   position: absolute;
@@ -970,9 +938,7 @@ html {
 .seal-closure {
   z-index: 50;
   transform-origin: var(--closure-x) var(--closure-y);
-  transition:
-    opacity var(--d-micro) var(--ease-enter),
-    scale var(--d-ui) var(--ease-enter);
+  transition: opacity var(--d-micro) var(--ease-enter), scale var(--d-ui) var(--ease-enter);
 }
 
 /* open: flap up, letter standing above the pocket */
@@ -1054,10 +1020,8 @@ html {
   stroke-linejoin: round;
 }
 .copy-link {
-  transition:
-    background-color var(--d-micro) var(--ease-enter),
-    border-color var(--d-micro) var(--ease-enter),
-    color var(--d-micro) var(--ease-enter);
+  transition: background-color var(--d-micro) var(--ease-enter), border-color var(--d-micro)
+    var(--ease-enter), color var(--d-micro) var(--ease-enter);
 }
 .link-row[data-copied="true"] .copy-link,
 .link-row[data-copied="true"] ~ .copy-link {
@@ -1165,9 +1129,7 @@ html {
 .ceremony-open,
 .report-btn,
 .rail-link {
-  transition:
-    border-color var(--d-micro) var(--ease-enter),
-    color var(--d-micro) var(--ease-enter),
+  transition: border-color var(--d-micro) var(--ease-enter), color var(--d-micro) var(--ease-enter),
     scale var(--d-micro) var(--ease-enter);
 }
 .ceremony-open svg {
@@ -1390,7 +1352,8 @@ html {
   color: var(--ink);
   text-align: left;
   cursor: pointer;
-  transition: border-color var(--d-micro) var(--ease-enter), box-shadow var(--d-micro) var(--ease-enter);
+  transition: border-color var(--d-micro) var(--ease-enter), box-shadow var(--d-micro)
+    var(--ease-enter);
 }
 .type-face:hover {
   border-color: rgba(23, 21, 20, 0.32);
@@ -1662,7 +1625,8 @@ html {
     font-size: .9375rem;
     font-weight: 500;
     cursor: pointer;
-    transition: color var(--d-micro) var(--ease-enter), border-color var(--d-micro) var(--ease-enter);
+    transition: color var(--d-micro) var(--ease-enter), border-color var(--d-micro)
+      var(--ease-enter);
   }
   .compose-view-switch button[aria-pressed="true"] {
     color: var(--ink);
@@ -1731,4 +1695,48 @@ html {
   .compose-back[hidden] {
     display: none;
   }
+}
+
+/* ---- Delivery status on the success page ------------------------------------------ */
+
+/* "Sending" until the inbox answers; the dot breathes only while we're still asking */
+.success-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.delivery-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .delivery-dot {
+    animation: delivery-breathe 1.4s var(--ease-enter) infinite alternate;
+  }
+}
+@keyframes delivery-breathe {
+  from {
+    opacity: 0.25;
+  }
+}
+
+/* "Did you mean …@gmail.com?" — one tap takes the fix; a bounce can't be undone after leaving */
+.email-suggest {
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.email-suggest button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rose-deep);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }

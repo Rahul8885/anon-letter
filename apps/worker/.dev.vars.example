@@ -11,3 +11,7 @@ EMAIL_FROM=Unsaid <onboarding@resend.dev>
 RESEND_API_KEY=
 
 IP_HASH_SALT=local-dev-salt
+
+# Signing secret of the Resend webhook (whsec_…). Only needed to receive webhooks locally,
+# e.g. through a tunnel. In log mode, sending to bounced@resend.dev plays out a bounce instead.
+RESEND_WEBHOOK_SECRET=
