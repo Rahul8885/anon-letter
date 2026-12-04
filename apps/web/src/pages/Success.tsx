@@ -240,7 +240,7 @@ export function Success() {
             style={{ color: "var(--text-dim)", marginBottom: "var(--s8)" }}
           >
             {emailFailed
-              ? "Your letter is sealed and safe. Only the delivery failed: the address may have a typo, or that mailbox may not exist. Their address was used once and let go, so we can’t try again from here. Send them the link yourself. It opens the same letter, the same way. It stays for six months."
+              ? "Your letter is safe. Check the address, or send them the link yourself."
               : `${
                   !emailDelivery
                     ? "Copy the link and send it wherever you like. Anyone with the link can open your letter."

@@ -961,6 +961,22 @@ html {
   scale: 1.18;
 }
 
+/* Night Thought: the flap is a deep rectangle, not a point, so the default perspective swings it
+   at the viewer like a lid; flatten it. Its closure is a long thread between two buttons, and the
+   press-on scale pulls the loops off both buttons; wind it on from the top instead. */
+.seal-envelope[data-gesture="thread"] {
+  perspective: 2800px;
+}
+.seal-envelope[data-gesture="thread"] .seal-closure {
+  scale: none;
+  clip-path: inset(0 0 0 0);
+  transition: opacity var(--d-micro) var(--ease-enter), clip-path 640ms var(--ease-in-out);
+}
+.seal-envelope[data-gesture="thread"]:not([data-phase="sealed"]) .seal-closure {
+  scale: none;
+  clip-path: inset(0 0 75% 0);
+}
+
 .seal-overlay {
   position: fixed;
   inset: 0;

@@ -1,11 +1,5 @@
-# Well-known paths are real files or nothing: never the app shell (agents/validators expect JSON, not HTML).
-/.well-known/* /404.html 404
-
-# App routes load the SPA shell. A catch-all `/* /index.html 200` does not work on Pages: it is
-# dropped as an infinite loop (/index.html is served as /, which matches /* again), and since
-# public/404.html exists Pages no longer falls back to index.html by itself. So every client
-# route is listed; anything else gets the static 404.html with a real 404 status.
-/compose /index.html 200
-/preview /index.html 200
-/success/* /index.html 200
-/m/* /index.html 200
+# Intentionally no SPA rules. With no top-level 404.html, Cloudflare Pages serves index.html for
+# any path that is not a file, which is what /m/<slug>, /compose, /success/<slug> and /preview need.
+# Do not add public/404.html: it switches that fallback off and every letter link becomes a 404.
+# Do not add `/* /index.html 200` or `/x /index.html 200`: Pages drops the first as a loop and
+# turns the second into a 308 redirect to `/`. Unknown paths render the app's own NotFound page.
