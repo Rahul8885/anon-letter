@@ -20,6 +20,11 @@ database_name = "anonletter"
 database_id = "af0badaf-2a49-44fa-a5e3-6dcb062ad1af"
 migrations_dir = "../../migrations"
 
+# Workers Logs: keeps console output and request metadata (method, URL, status) searchable in the
+# dashboard for a few days. Request bodies, and so recipient addresses, are never captured.
+[observability]
+enabled = true
+
 # Hard-delete expired letters and stale rate-limit rows daily at 03:00 UTC.
 [triggers]
 crons = ["0 3 * * *"]

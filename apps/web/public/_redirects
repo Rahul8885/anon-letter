@@ -1,3 +1,11 @@
 # Well-known paths are real files or nothing: never the app shell (agents/validators expect JSON, not HTML).
 /.well-known/* /404.html 404
-/* /index.html 200
+
+# App routes load the SPA shell. A catch-all `/* /index.html 200` does not work on Pages: it is
+# dropped as an infinite loop (/index.html is served as /, which matches /* again), and since
+# public/404.html exists Pages no longer falls back to index.html by itself. So every client
+# route is listed; anything else gets the static 404.html with a real 404 status.
+/compose /index.html 200
+/preview /index.html 200
+/success/* /index.html 200
+/m/* /index.html 200
