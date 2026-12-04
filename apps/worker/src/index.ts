@@ -7,6 +7,7 @@ import type { Env } from "./env";
 import { purgeExpired } from "./lib/cleanup";
 import { health } from "./routes/health";
 import { messages } from "./routes/messages";
+import { webhooks } from "./routes/webhooks";
 
 const app = new Hono<{ Bindings: Env }>().basePath("/api");
 
@@ -35,6 +36,7 @@ app.use(
 
 app.route("/health", health);
 app.route("/messages", messages);
+app.route("/webhooks", webhooks);
 
 app.notFound((c) => c.json({ success: false, code: "NOT_FOUND", error: "Route not found." }, 404));
 

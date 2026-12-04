@@ -58,10 +58,26 @@ export interface CreateMessageResponse {
   slug: string;
   message_url: string;
   /**
-   * Email delivery only. "failed" means the letter was stored but the inbox refused it —
-   * the writer gets the link to share themselves. Absent for link delivery.
+   * Email delivery only. "sent" means Resend accepted it, not that it arrived: poll
+   * GET /messages/:slug/delivery for the outcome. "failed" means the letter was stored but the
+   * email was refused outright — the writer gets the link to share themselves. Absent for link
+   * delivery.
    */
   email_delivery?: "sent" | "failed";
+}
+
+/**
+ * What the writer may learn about an email delivery, polled from the success page. Resend
+ * accepting the email ("queued") is not delivery: a bounce can arrive seconds or minutes later
+ * through its webhook. A spam complaint is reported as "delivered" so the writer never learns
+ * how the reader reacted.
+ */
+export type DeliveryStatus = "queued" | "delivered" | "bounced" | "failed";
+
+export interface GetDeliveryResponse {
+  success: true;
+  /** Null for a letter that was shared as a link. */
+  delivery: DeliveryStatus | null;
 }
 
 export interface GetMessageResponse {

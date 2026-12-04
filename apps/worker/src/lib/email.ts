@@ -2,7 +2,16 @@ import type { TemplateId } from "@anonletter/shared";
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 
-export type SendResult = { ok: true } | { ok: false; reason: string };
+/**
+ * `ok` means Resend accepted the email, not that it arrived; `id` ties its later webhook events
+ * (delivered, bounced…) back to the letter. In log mode `simulated` stands in for those events.
+ */
+export type SendResult =
+  | { ok: true; id?: string; simulated?: "delivered" | "bounced" }
+  | { ok: false; reason: string };
+
+/** Resend's own test inbox. In log mode, sending to it plays out a bounce for local testing. */
+export const BOUNCE_TEST_ADDRESS = "bounced@resend.dev";
 
 /**
  * Delivers the "you have a letter" email. `to` is used for this one request and is never
@@ -27,7 +36,8 @@ export async function sendLetterEmail(opts: {
 
   if (opts.mode === "log") {
     console.log(`[email:log] letter ready at ${content.url} (not sent; EMAIL_MODE=log)`);
-    return { ok: true };
+    const bounced = opts.to.trim().toLowerCase() === BOUNCE_TEST_ADDRESS;
+    return { ok: true, simulated: bounced ? "bounced" : "delivered" };
   }
 
   if (!opts.apiKey) return { ok: false, reason: "RESEND_API_KEY is not set" };
@@ -58,7 +68,8 @@ export async function sendLetterEmail(opts: {
     return { ok: false, reason: `Resend ${response.status}: ${body?.message ?? "unknown error"}` };
   }
 
-  return { ok: true };
+  const sent = (await response.json().catch(() => null)) as { id?: string } | null;
+  return { ok: true, id: typeof sent?.id === "string" ? sent.id : undefined };
 }
 
 function escapeHtml(value: string): string {
