@@ -210,7 +210,7 @@ describe("POST /messages", () => {
     [{ delivery_method: "email", recipient_email: "invalid" }, "Invalid email address"],
     [{ delivery_method: "other" }, "Unknown delivery method"],
     [{ message: "   " }, "Message cannot be empty"],
-    [{ message: "x".repeat(801) }, "Message exceeds 800 characters"],
+    [{ message: "x".repeat(1601) }, "Message exceeds 1600 characters"],
     [{ template_id: "nope" }, "Unknown template"],
   ])("rejects %j before storing or rate limiting", async (override, error) => {
     const response = await create({ ...letter, ...override });

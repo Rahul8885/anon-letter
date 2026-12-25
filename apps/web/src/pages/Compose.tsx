@@ -78,7 +78,7 @@ const HEADINGS: Record<number, [string, string]> = {
   ],
   2: [
     "Write what you couldn't say.",
-    "Eight hundred characters. Long enough to be honest, short enough to send.",
+    "One thousand six hundred characters. Long enough to be honest, short enough to send.",
   ],
   3: ["Where should it arrive?", "Send it to their inbox, or make a link to share yourself."],
   4: ["Read it once more.", "After this it belongs to them, and there is no way to take it back."],
@@ -215,7 +215,7 @@ export function Compose() {
 
   const canAdvance =
     (store.step === 1 && Boolean(store.mood)) ||
-    (store.step === 2 && store.message.trim().length > 0 && store.message.length <= 800) ||
+    (store.step === 2 && store.message.trim().length > 0 && store.message.length <= 1600) ||
     (store.step === 3 && (store.deliveryMethod === "link" || emailValid)) ||
     store.step === 4;
 
