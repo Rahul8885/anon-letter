@@ -32,7 +32,7 @@ export const CreateMessageSchema = z
       .string({ required_error: "Message cannot be empty" })
       .trim()
       .min(1, "Message cannot be empty")
-      .max(800, "Message exceeds 800 characters"),
+      .max(1600, "Message exceeds 1600 characters"),
     delivery_method: z
       .enum(["email", "link"], { errorMap: () => ({ message: "Unknown delivery method" }) })
       .default("email"),

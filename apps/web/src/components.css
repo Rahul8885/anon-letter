@@ -375,7 +375,7 @@
   font-family: var(--room-body);
   /* 300 on tinted paper reads as grey mush; only the dark room keeps the light weight */
   font-weight: 400;
-  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+  font-size: clamp(1.125rem, 1.65vw, 1.375rem);
   line-height: var(--room-letter-lh);
   color: var(--room-text);
   max-width: 46ch;
@@ -387,7 +387,7 @@
 [data-mood="old-letter"] .letter-body {
   font-family: "Courier Prime", "Courier New", monospace;
   font-weight: 400;
-  font-size: clamp(0.95rem, 1.3vw, 1.03rem);
+  font-size: clamp(1rem, 1.45vw, 1.125rem);
   line-height: 1.95;
 }
 

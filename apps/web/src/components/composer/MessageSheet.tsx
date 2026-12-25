@@ -2,12 +2,12 @@ import type { BodyFont, HeadingFont } from "@anonletter/shared";
 import { useEffect, useId, useRef, useState } from "react";
 import { faceVars } from "../../lib/letterFonts";
 
-const MAX = 800;
-const NEAR = 720;
+const MAX = 1600;
+const NEAR = 1440;
 
 /**
  * A raised paper sheet on the void, not an inset well. The counter stays quiet until the
- * last tenth of the page, darkens there, and names the limit at 800 — it never scolds.
+ * last tenth of the page, darkens there, and names the limit at 1600 — it never scolds.
  *
  * The visible count is not a live region (it would speak on every keystroke); a separate
  * status line speaks once when the writer crosses into the last tenth and once at the end.
